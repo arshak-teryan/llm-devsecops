@@ -1,9 +1,12 @@
 FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+# Verfügbare Sicherheitsupdates des Basis-Images einspielen
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 --no-create-home appuser
 WORKDIR /srv
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# pip wird zur Laufzeit nicht gebraucht und vergrößert nur die Angriffsfläche
+RUN pip install --no-cache-dir -r requirements.txt && pip uninstall -y pip
 COPY app ./app
 USER 10001
 EXPOSE 8000
